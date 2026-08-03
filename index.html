@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pre-Call Studio — Felix Logistics</title>
+<style>
+  :root { --ink:#1a2332; --blue:#2563eb; --green:#16a34a; --orange:#ea580c; --red:#dc2626; --bg:#f1f5f9; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Segoe UI', system-ui, sans-serif; background:var(--bg); color:var(--ink); padding:20px; line-height:1.55; }
+  .wrap { max-width:900px; margin:0 auto; }
+  header { text-align:center; margin-bottom:22px; }
+  header h1 { font-size:26px; }
+  header p { color:#64748b; font-size:14px; }
+  .card { background:#fff; border-radius:14px; padding:22px 26px; box-shadow:0 2px 12px rgba(0,0,0,.07); margin-bottom:18px; }
+  h2 { font-size:17px; margin-bottom:14px; padding-bottom:8px; border-bottom:2px solid #e2e8f0; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media(max-width:640px){ .grid{ grid-template-columns:1fr; } }
+  label { display:block; font-size:12.5px; font-weight:600; color:#475569; margin-bottom:4px; }
+  input, select, textarea { width:100%; padding:9px 11px; border:1.5px solid #cbd5e1; border-radius:8px; font-size:14px; font-family:inherit; background:#fff; }
+  input:focus, select:focus, textarea:focus { outline:none; border-color:var(--blue); }
+  textarea { min-height:70px; resize:vertical; }
+  .full { grid-column:1/-1; }
+  .hint { font-size:11.5px; color:#94a3b8; margin-top:3px; }
+  .btn { display:inline-block; padding:11px 22px; border:none; border-radius:9px; font-size:15px; font-weight:700; cursor:pointer; transition:.15s; }
+  .btn-primary { background:var(--blue); color:#fff; }
+  .btn-primary:hover { background:#1d4ed8; }
+  .btn-green { background:var(--green); color:#fff; }
+  .btn-green:hover { background:#15803d; }
+  .btn-ghost { background:#e2e8f0; color:#334155; }
+  .btn-ghost:hover { background:#cbd5e1; }
+  .btn-row { display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
+  .result { display:none; }
+  .result.show { display:block; }
+  .section { margin-bottom:18px; }
+  .section h3 { font-size:15px; margin-bottom:8px; color:var(--blue); }
+  .brief-table { width:100%; border-collapse:collapse; font-size:13.5px; }
+  .brief-table td { border:1px solid #e2e8f0; padding:7px 10px; vertical-align:top; }
+  .brief-table td:first-child { font-weight:600; width:35%; background:#f8fafc; }
+  .script-box { background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:14px 16px; white-space:pre-wrap; font-size:13.5px; line-height:1.7; }
+  .script-box b { color:var(--blue); }
+  .obj-table { width:100%; border-collapse:collapse; font-size:13.5px; }
+  .obj-table td { border:1px solid #e2e8f0; padding:8px 10px; vertical-align:top; }
+  .obj-table td:first-child { font-weight:600; width:30%; }
+  .check-list { list-style:none; }
+  .check-list li { padding:5px 0 5px 26px; position:relative; font-size:13.5px; border-bottom:1px dashed #e2e8f0; }
+  .check-list li:last-child { border-bottom:none; }
+  .check-list li::before { content:'☐'; position:absolute; left:0; top:4px; font-size:16px; color:var(--green); }
+  .badge { display:inline-block; font-size:11px; font-weight:700; padding:2px 9px; border-radius:20px; margin-left:6px; vertical-align:middle; }
+  .badge-ok { background:#dcfce7; color:#15803d; }
+  .badge-missing { background:#fee2e2; color:#b91c1c; }
+  .toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:var(--ink); color:#fff; padding:10px 22px; border-radius:30px; font-size:14px; opacity:0; transition:.3s; pointer-events:none; z-index:99; }
+  .toast.show { opacity:1; }
+  .api-row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .api-row select { width:auto; }
+  .api-row input { flex:1; min-width:220px; }
+  .tabs { display:flex; gap:8px; margin-bottom:12px; }
+  .tab { padding:8px 16px; border-radius:20px; border:1.5px solid #cbd5e1; background:#fff; font-size:13px; font-weight:600; cursor:pointer; color:#64748b; }
+  .tab.active { background:var(--blue); border-color:var(--blue); color:#fff; }
+  .foot { text-align:center; color:#94a3b8; font-size:12px; margin-top:10px; }
+  .loading { color:var(--blue); font-weight:600; }
+  .err { color:var(--red); font-size:13px; margin-top:8px; }
+  .copy-btn { float:right; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>📞 Pre-Call Studio</h1>
+    <p>Nhập data khách hàng → nhận phiếu chuẩn bị + kịch bản cold call demo · Felix Logistics</p>
+  </header>
+
+  <!-- INPUT -->
+  <div class="card">
+    <h2>1️⃣ Thông tin khách hàng</h2>
+    <div class="grid">
+      <div><label>Tên công ty *</label><input id="company" placeholder="Công ty Dệt may XYZ"></div>
+      <div><label>Người liên hệ *</label><input id="contact" placeholder="Chị Lan"></div>
+      <div><label>Chức danh</label><input id="role" placeholder="Phụ trách XNK / Giám đốc mua hàng..."></div>
+      <div><label>Ngành hàng</label>
+        <select id="industry">
+          <option value="">-- Chọn / tự nhập --</option>
+          <option>May mặc &amp; dệt may</option>
+          <option>Nông sản &amp; thực phẩm</option>
+          <option>Furniture &amp; nội thất</option>
+          <option>Thực phẩm đông lạnh</option>
+          <option>Điện tử &amp; linh kiện</option>
+          <option>Thép &amp; vật liệu xây dựng</option>
+          <option>Hóa chất</option>
+          <option>Khác</option>
+        </select>
+      </div>
+      <div class="full"><label>Mặt hàng họ đang XNK</label><input id="product" placeholder="Khăn bông, gạo, ghế sofa, hải sản đông lạnh..."></div>
+      <div><label>Tuyến chính</label><input id="lane" placeholder="Sea FCL đi Mỹ / Air đi EU / LCL Trung Quốc..."></div>
+      <div><label>Tần suất ước tính</label><input id="frequency" placeholder="2 container/tháng (nếu biết)"></div>
+      <div><label>Nguồn data</label>
+        <select id="source">
+          <option>Sếp gửi</option><option>MXH / Diễn đàn</option><option>Hội chợ / Conference</option><option>Tự tìm</option><option>Giới thiệu</option>
+        </select>
+      </div>
+      <div><label>Forwarder hiện tại (nếu biết)</label><input id="current_fwd" placeholder="Đang dùng hãng nào?"></div>
+      <div><label>Pain point nghi ngờ</label>
+        <select id="pain">
+          <option value="">-- Chọn nếu đoán được --</option>
+          <option>Giá cước cao</option>
+          <option>Hàng hay trễ tàu / trễ ETA</option>
+          <option>Chứng từ / hải quan lỗi</option>
+          <option>Kẹt cảng chuyển tải</option>
+          <option>Chăm sóc khách kém</option>
+          <option>Không rõ</option>
+        </select>
+      </div>
+      <div class="full"><label>Ghi chú khác (đã gặp ở đâu, đã liên hệ chưa, quy mô...)</label><textarea id="notes" placeholder="Đã gặp ở hội chợ SECC tháng 4. Quy mô ~50 container/năm. Chưa liên hệ lần nào."></textarea></div>
+      <div class="full"><label>Khung giá tham khảo (tuyến → giá, nếu có)</label><textarea id="rates" placeholder="VD: Mỹ FCL 40' = $3,200 · Air EU = $5.5/kg · LCL = $25/cbm"></textarea></div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="generate(false)">⚡ Tạo phiếu + kịch bản</button>
+      <button class="btn btn-green" onclick="generate(true)">🤖 Tạo bằng AI (nếu có API key)</button>
+    </div>
+    <div id="genMsg" style="margin-top:10px;font-size:13px;color:#64748b;"></div>
+  </div>
+
+  <!-- AI SETTINGS -->
+  <div class="card">
+    <h2>⚙️ Cài đặt AI (tùy chọn — không có vẫn dùng được template)</h2>
+    <div class="api-row">
+      <select id="provider">
+        <option value="deepseek">DeepSeek</option>
+        <option value="openai">OpenAI</option>
+        <option value="openrouter">OpenRouter</option>
+      </select>
+      <input id="apikey" type="password" placeholder="API key (lưu trong trình duyệt, không gửi đâu khác)">
+      <button class="btn btn-ghost" onclick="testKey()">Kiểm tra</button>
+    </div>
+    <p class="hint">💡 Key được lưu trong localStorage của trình duyệt bạn — chỉ dùng để gọi API trực tiếp từ máy bạn, không qua server trung gian.</p>
+  </div>
+
+  <!-- OUTPUT -->
+  <div class="card result" id="result">
+    <div class="tabs" id="tabs">
+      <div class="tab active" data-tab="brief" onclick="switchTab('brief')">📋 Phiếu chuẩn bị</div>
+      <div class="tab" data-tab="script" onclick="switchTab('script')">🗣️ Kịch bản demo</div>
+      <div class="tab" data-tab="objection" onclick="switchTab('objection')">🛡️ Xử lý từ chối</div>
+      <div class="tab" data-tab="checklist" onclick="switchTab('checklist')">✅ Checklist gọi</div>
+    </div>
+
+    <div id="tab-brief" class="section">
+      <button class="btn btn-ghost copy-btn" onclick="copyTab('brief')">📄 Copy</button>
+      <h3>Thông tin khách</h3>
+      <table class="brief-table" id="briefTable"></table>
+      <h3>Phân tích nhanh</h3>
+      <div class="script-box" id="analysisBox"></div>
+    </div>
+
+    <div id="tab-script" class="section" style="display:none">
+      <button class="btn btn-ghost copy-btn" onclick="copyTab('script')">📄 Copy</button>
+      <div class="script-box" id="scriptBox"></div>
+    </div>
+
+    <div id="tab-objection" class="section" style="display:none">
+      <button class="btn btn-ghost copy-btn" onclick="copyTab('objection')">📄 Copy</button>
+      <table class="obj-table" id="objTable"></table>
+    </div>
+
+    <div id="tab-checklist" class="section" style="display:none">
+      <button class="btn btn-ghost copy-btn" onclick="copyTab('checklist')">📄 Copy</button>
+      <ul class="check-list" id="checkList"></ul>
+    </div>
+  </div>
+
+  <div class="foot">Pre-Call Studio · Felix Logistics · bởi Agent Architect 🏗️</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+let lastData = null;
+let lastResult = { brief:'', script:'', objection:'', checklist:'' };
+
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2200); }
+function saveKey(){ localStorage.setItem('pcs_key', $('apikey').value.trim()); localStorage.setItem('pcs_provider', $('provider').value); }
+function loadKey(){ $('apikey').value = localStorage.getItem('pcs_key')||''; $('provider').value = localStorage.getItem('pcs_provider')||'deepseek'; }
+loadKey();
+
+const INDUSTRY_PROFILES = {
+  'May mặc & dệt may': { hook:'dạo này đơn hàng may mặc hồi phục, cước biển tuyến Mỹ/EU biến động mạnh', lanes:'Sea FCL/LCL đi Mỹ, EU', pain:'trễ deadline giao hàng mùa cao điểm' },
+  'Nông sản & thực phẩm': { hook:'hàng nông sản nhạy cảm thời gian và chất lượng bảo quản', lanes:'LCL/Container lạnh đi Trung Quốc, ASEAN', pain:'hàng hỏng do thời gian vận chuyển dài' },
+  'Furniture & nội thất': { hook:'hàng furniture cồng kềnh, cước FCL đi Mỹ/EU gần đây thay đổi nhiều', lanes:'Sea FCL 40HC đi Mỹ, EU', pain:'chi phí vận chuyển chiếm tỷ trọng lớn giá thành' },
+  'Thực phẩm đông lạnh': { hook:'hàng đông lạnh cần chuỗi lạnh ổn định, hãng nào cũng cần kiểm soát nhiệt độ', lanes:'Container lạnh (reefer)', pain:'đứt chuỗi lạnh / lệch nhiệt độ khi chuyển tải' },
+  'Điện tử & linh kiện': { hook:'linh kiện điện tử giá trị cao, ưu tiên tốc độ và an toàn', lanes:'Air đi EU, Mỹ; Sea cho hàng nặng', pain:'hàng giá trị cao cần bảo hiểm và xử lý cẩn thận' },
+  'Thép & vật liệu xây dựng': { hook:'hàng thép nặng, cước tính theo trọng lượng và loại tàu', lanes:'Sea FCL / Breakbulk', pain:'chi phí vận chuyển nội địa + cảng' },
+  'Hóa chất': { hook:'hàng hóa chất cần chứng từ an toàn, hồ sơ hải quan đặc thù', lanes:'Sea/IMO hàng nguy hiểm', pain:'thủ tục hóa chất phức tạp, dễ kẹt chứng từ' }
+};
+
+function industryProfile(){
+  const ind = $('industry').value;
+  return INDUSTRY_PROFILES[ind] || { hook:'cước vận chuyển tuyến ' + ($('lane').value||'chính của mình') + ' đang biến động', lanes:'', pain:'' };
+}
+
+function buildHook(){
+  const prof = industryProfile();
+  const comp = $('company').value.trim() || 'bên mình';
+  const lane = $('lane').value.trim();
+  const prod = $('product').value.trim();
+  const src = $('source').value;
+  let hook;
+  if (lane && prod) hook = `Em thấy bên ${comp} chuyên ${prod} đi ${lane} — ${prof.hook}, chắc anh/chị cũng quan tâm lắm ạ.`;
+  else if (prod) hook = `Em thấy bên ${comp} có mảng ${prod} — ${prof.hook}, chắc anh/chị cũng theo dõi ạ.`;
+  else hook = `Bên ${comp} hoạt động mảng ${$('industry').value||'xuất nhập khẩu'} — ${prof.hook}, chắc anh/chị cũng quan tâm ạ.`;
+  if (src === 'Hội chợ / Conference') hook += ` Em gặp bên mình ở [tên hội chợ] nên mới liên hệ ạ.`;
+  return hook;
+}
+
+function buildQuestions(){
+  const lane = $('lane').value.trim();
+  const q = [];
+  q.push(`Hiện tại hàng của bên mình đang đi đường biển hay air chủ yếu ạ? ${lane ? `Em thấy mình đi ${lane} — đúng không ạ?` : ''}`);
+  q.push('Trung bình mình xuất khoảng bao nhiêu container/tháng ạ?');
+  q.push($('current_fwd').value.trim() ? `Em biết bên mình đang dùng ${$('current_fwd').value.trim()} — họ lo tuyến nào cho mình ạ?` : 'Hiện tại bên mình đang dùng forwarder nào ạ?');
+  const pain = $('pain').value;
+  if (pain && pain !== 'Không rõ' && pain !== '') q.push(`Em hỏi thật chút: trước giờ có khi nào ${pain.toLowerCase()} khiến mình bị ảnh hưởng không ạ?`);
+  else q.push('Trước giờ có khi nào hàng bị trễ hoặc chứng từ lỗi khiến mình bị khách phàn nàn không ạ?');
+  return q;
+}
+
+function buildValue(){
+  const pain = $('pain').value;
+  const prof = industryProfile();
+  const p = (pain && pain !== 'Không rõ' && pain !== '') ? pain.toLowerCase() : (prof.pain || 'trục trặc vận chuyển');
+  return `Dạ em hiểu. Vụ ${p} đó, bên em có đội operation theo dõi từng lô hàng mỗi ngày, phát hiện lệch lịch là báo trước 48h để mình chủ động xử lý, không để khách hàng của mình phàn nàn ạ.`;
+}
+
+function buildCTA(){
+  const lane = $('lane').value.trim() || 'tuyến chính';
+  return `Để em gửi bảng giá + lịch tàu ${lane} cho anh/chị tham khảo nhé, khoảng [giờ] hôm nay em gửi ạ. Rồi [thứ X, giờ] em gọi lại nghe kết quả được không ạ?`;
+}
+
+function buildScript(){
+  const comp = $('company').value.trim() || '[Công ty]';
+  const contact = $('contact').value.trim() || '[Tên]';
+  const role = $('role').value.trim() ? `phụ trách ${$('role').value.trim()}` : 'phụ trách mảng xuất nhập khẩu';
+  const hook = buildHook();
+  const questions = buildQuestions();
+  const value = buildValue();
+  const cta = buildCTA();
+  const objReady = buildObjections();
+
+  return `[ĐT] Dạ chào ${contact}, em là [Tên] bên Felix Logistics ạ. Cho em hỏi anh/chị có ${role} bên ${comp} không ạ?
+
+[KH] ...
+
+[ĐT] ${hook} Em không làm phiền lâu, cho em hỏi 2 phút được không ạ?
+
+[KH] ...
+
+[ĐT] (Câu 1) ${questions[0]}
+[ĐT] (Câu 2) ${questions[1]}
+[ĐT] (Câu 3) ${questions[2]}
+${questions[3] ? `[ĐT] (Câu 4) ${questions[3]}` : ''}
+[KH] ...
+
+[ĐT] ${value}
+
+[ĐT] (CTA) ${cta}
+
+[ĐT] Dạ em xin email anh/chị ạ. ... Cảm ơn ${contact} nhiều, chúc anh/chị buổi trưa vui vẻ ạ!`;
+}
+
+function buildObjections(){
+  const fwd = $('current_fwd').value.trim();
+  const lane = $('lane').value.trim() || 'tuyến chính';
+  const rows = [];
+  rows.push(['"Có forwarder rồi"', fwd
+    ? `"Dạ em biết bên mình đang dùng ${fwd} ạ. Em không có ý thay họ đâu — nhưng ${lane} mà họ đang yếu (VD: air gấp, hàng lạnh), mình có thêm 1 lựa chọn dự phòng vẫn an toàn hơn mà ạ?"`
+    : '"Dạ tốt quá! Họ đang lo tuyến nào cho mình ạ? Em không có ý thay họ đâu — nhưng tuyến nào họ đang yếu, mình có thêm 1 lựa chọn dự phòng vẫn an toàn hơn mà ạ?"']);
+  rows.push(['"Gửi email đi, tôi xem sau"', `"Dạ được ạ. Nhưng để em gửi đúng thứ mình cần thay vì spam, cho em hỏi 30 giây: mình chủ yếu đi ${lane} đúng không ạ?" (biến từ chối → cơ hội hỏi)`]);
+  rows.push(['"Bận rồi, gọi lại sau"', '"Dạ vâng, em không làm phiền. Anh/chị rảnh lúc nào trong hôm nay ạ — 3h chiều hay 4h chiều tiện hơn?" (đưa 2 lựa chọn, không hỏi mở)']);
+  rows.push(['"Giá bên mày chắc cao lắm"', '"Em chưa nói giá vội được ạ, vì giá còn tùy tuyến + khối lượng + thời điểm. Cho em hỏi mình đang đi tuyến nào để em báo giá sát nhất ạ?"']);
+  return rows;
+}
+
+function buildChecklist(){
+  const comp = $('company').value.trim();
+  const contact = $('contact').value.trim();
+  const lane = $('lane').value.trim();
+  const prod = $('product').value.trim();
+  const rates = $('rates').value.trim();
+  const items = [];
+  items.push(['Tên & chức danh người nói chuyện', contact ? `✅ ${contact}${$('role').value.trim() ? ' — ' + $('role').value.trim() : ''}` : '❌ Chưa có — cần hỏi tổng đài/email tìm trước']);
+  items.push(['Ít nhất 1 tuyến/mặt hàng họ XNK', (lane||prod) ? `✅ ${lane||''} ${prod? '· ' + prod : ''}` : '❌ Chưa có — research web/MXH hoặc đoán theo ngành hàng']);
+  items.push(['Lý do gọi cụ thể', '✅ Hook: ' + buildHook().slice(0,90) + '...']);
+  items.push(['Khung giá tham khảo', rates ? '✅ Đã có: ' + rates.slice(0,80) : '⚠️ Chưa nhập — hỏi phòng pricing hoặc dùng rate sheet công ty']);
+  items.push(['Mục tiêu cuộc gọi', '✅ Gửi báo giá + hẹn gọi lại (mặc định). Đổi nếu cần: đặt lịch gặp / xin thông tin lô kế tiếp']);
+  items.push(['2-3 câu hỏi mở', '✅ Có sẵn trong kịch bản (tab Kịch bản demo)']);
+  items.push(['Xử lý từ chối', '✅ Có sẵn 4 tình huống (tab Xử lý từ chối)']);
+  items.push(['Giờ gọi phù hợp', '⚠️ Nhớ tránh 11:30-13:30, sáng T2, chiều T6']);
+  items.push(['Follow-up cụ thể', '⚠️ Chốt trong CTA: "[thứ X, giờ] em gọi lại" — điền trước khi gọi']);
+  return items;
+}
+
+function generate(useAI){
+  saveKey();
+  const comp = $('company').value.trim();
+  const contact = $('contact').value.trim();
+  if(!comp || !contact){ toast('⚠️ Cần ít nhất: tên công ty + người liên hệ'); return; }
+  lastData = { comp, contact };
+  $('genMsg').innerHTML = useAI ? '<span class="loading">⏳ AI đang soạn kịch bản...</span>' : '';
+
+  const brief = buildBriefText();
+  const script = buildScript();
+  const objection = buildObjections();
+  const checklist = buildChecklist();
+  lastResult = { brief, script, objection, checklist };
+
+  renderBrief(brief);
+  renderScript(script);
+  renderObjection(objection);
+  renderChecklist(checklist);
+  $('result').classList.add('show');
+  switchTab('brief');
+
+  if(useAI){
+    aiGenerate().then(ai => {
+      if(ai){
+        renderScript(ai.script || script);
+        if(ai.objections) renderObjection(ai.objections);
+        if(ai.brief) renderBriefText(ai.brief);
+        lastResult = { brief: ai.brief||brief, script: ai.script||script, objection: ai.objections||objection, checklist };
+        toast('🤖 Kịch bản AI đã sẵn sàng!');
+      }
+      $('genMsg').innerHTML = '';
+    }).catch(e => { $('genMsg').innerHTML = '<span class="err">Lỗi AI: ' + esc(e.message||e) + '</span>'; });
+  }
+}
+
+function buildBriefText(){
+  const lane = $('lane').value.trim();
+  const rows = [
+    ['Tên công ty', esc($('company').value.trim())],
+    ['Người liên hệ', esc($('contact').value.trim())],
+    ['Chức danh', esc($('role').value.trim() || '—')],
+    ['Ngành hàng', esc($('industry').value || '—')],
+    ['Mặt hàng XNK', esc($('product').value.trim() || '—')],
+    ['Tuyến chính', esc(lane || '—')],
+    ['Tần suất', esc($('frequency').value.trim() || '—')],
+    ['Nguồn data', esc($('source').value)],
+    ['Forwarder hiện tại', esc($('current_fwd').value.trim() || '—')],
+    ['Pain point', esc($('pain').value || '—')],
+    ['Ghi chú', esc($('notes').value.trim() || '—')],
+    ['Khung giá', esc($('rates').value.trim() || '—')]
+  ];
+  return rows;
+}
+
+function renderBrief(rows){
+  $('briefTable').innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+  const prof = industryProfile();
+  const target = $('pain').value && $('pain').value !== 'Không rõ' ? $('pain').value.toLowerCase() : (prof.pain||'');
+  $('analysisBox').innerHTML =
+    `🎣 <b>Hook:</b> ${buildHook()}\n` +
+    `🎯 <b>Mục tiêu:</b> Gửi báo giá ${$('lane').value.trim()||'tuyến chính'} + hẹn gọi lại [thứ X, giờ]\n` +
+    `🕐 <b>Giờ gọi đề xuất:</b> 9:30-11:00 hoặc 14:00-16:30 (tránh 11:30-13:30, sáng T2, chiều T6)\n` +
+    `⚠️ <b>Rủi ro từ chối:</b> "${$('current_fwd').value.trim() ? 'có forwarder rồi' : 'có forwarder rồi / gửi email đi'}" — đáp án trong tab Xử lý từ chối`;
+}
+
+function renderBriefText(txt){
+  $('analysisBox').innerHTML = esc(txt).replace(/\n/g,'<br>');
+}
+
+function renderScript(s){
+  $('scriptBox').innerHTML = esc(s).replace(/\n/g,'<br>');
+}
+function renderObjection(rows){
+  $('objTable').innerHTML = rows.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('');
+}
+function renderChecklist(items){
+  $('checkList').innerHTML = items.map(i => `<li><b>${esc(i[0])}:</b> ${esc(i[1])}</li>`).join('');
+}
+
+function switchTab(t){
+  document.querySelectorAll('#tabs .tab').forEach(tb => tb.classList.toggle('active', tb.dataset.tab===t));
+  ['brief','script','objection','checklist'].forEach(x => $('tab-'+x).style.display = x===t ? 'block' : 'none');
+}
+
+function copyTab(t){
+  const map = { brief: lastResult.briefText, script: lastResult.script, objection: lastResult.objectionText, checklist: lastResult.checklistText };
+  const txt = map[t] || '';
+  navigator.clipboard.writeText(txt).then(()=>toast('✅ Đã copy!')).catch(()=>toast('Copy thất bại'));
+}
+
+// AI
+async function aiGenerate(){
+  const key = $('apikey').value.trim();
+  if(!key){ toast('⚠️ Chưa có API key — đang dùng kết quả template'); return null; }
+  const provider = $('provider').value;
+  const prompt = buildAIPrompt();
+  let url, headers, body;
+  if(provider==='deepseek'){
+    url = 'https://api.deepseek.com/chat/completions';
+    headers = { 'Content-Type':'application/json', 'Authorization':'Bearer '+key };
+    body = { model:'deepseek-chat', messages:[{role:'user',content:prompt}], temperature:0.7 };
+  } else if(provider==='openai'){
+    url = 'https://api.openai.com/v1/chat/completions';
+    headers = { 'Content-Type':'application/json', 'Authorization':'Bearer '+key };
+    body = { model:'gpt-4o-mini', messages:[{role:'user',content:prompt}], temperature:0.7 };
+  } else {
+    url = 'https://openrouter.ai/api/v1/chat/completions';
+    headers = { 'Content-Type':'application/json', 'Authorization':'Bearer '+key, 'HTTP-Referer':'https://precall.local', 'X-Title':'Pre-Call Studio' };
+    body = { model:'deepseek/deepseek-chat', messages:[{role:'user',content:prompt}], temperature:0.7 };
+  }
+  const res = await fetch(url, { method:'POST', headers, body: JSON.stringify(body) });
+  if(!res.ok){ const t = await res.text(); throw new Error('API '+res.status+': '+t.slice(0,150)); }
+  const j = await res.json();
+  const text = j.choices?.[0]?.message?.content || '';
+  const scriptMatch = text.match(/KỊCH BẢN DEMO[\s\S]*/);
+  return { script: text };
+}
+
+async function testKey(){
+  const key = $('apikey').value.trim();
+  if(!key){ toast('⚠️ Nhập API key trước'); return; }
+  saveKey();
+  const provider = $('provider').value;
+  const url = provider==='deepseek' ? 'https://api.deepseek.com/chat/completions' : provider==='openai' ? 'https://api.openai.com/v1/chat/completions' : 'https://openrouter.ai/api/v1/chat/completions';
+  const headers = { 'Content-Type':'application/json', 'Authorization':'Bearer '+key };
+  if(provider==='openrouter'){ headers['HTTP-Referer']='https://precall.local'; headers['X-Title']='Pre-Call Studio'; }
+  try{
+    const res = await fetch(url, { method:'POST', headers, body: JSON.stringify({ model: provider==='deepseek'?'deepseek-chat':'gpt-4o-mini', messages:[{role:'user',content:'hi'}], max_tokens:5 }) });
+    if(res.ok) toast('✅ Kết nối OK!'); else toast('❌ Lỗi ' + res.status);
+  }catch(e){ toast('❌ Không kết nối được: ' + e.message); }
+}
+
+function buildAIPrompt(){
+  const d = lastData;
+  return `Bạn là chuyên gia cold call bán dịch vụ logistics (forwarding) tại Việt Nam. Soạn kịch bản gọi điện CHUYÊN NGHIỆP, consultative selling — KHÔNG chào giá phổ thông.
+
+THÔNG TIN KHÁCH:
+- Công ty: ${$('company').value}
+- Người liên hệ: ${$('contact').value} (${$('role').value||'chưa rõ chức danh'})
+- Ngành hàng: ${$('industry').value||'chưa rõ'}
+- Mặt hàng XNK: ${$('product').value||'chưa rõ'}
+- Tuyến: ${$('lane').value||'chưa rõ'}
+- Nguồn: ${$('source').value}
+- Forwarder hiện tại: ${$('current_fwd').value||'chưa rõ'}
+- Pain point: ${$('pain').value||'chưa rõ'}
+- Ghi chú: ${$('notes').value||'không có'}
+- Khung giá: ${$('rates').value||'không có'}
+
+YÊU CẦU:
+1. KỊCH BẢN DEMO đầy đủ: mở máy → hook cụ thể theo ngành/tuyến → xin phép 2 phút → 3-4 câu hỏi mở (hiện trạng, tần suất, forwarder cũ, pain) → định vị giá trị (pain + giải pháp) → CTA có thời gian cụ thể → chào kết thúc.
+2. 4 PHƯƠNG ÁN XỬ LÝ TỪ CHỐI: "có forwarder rồi", "gửi email đi", "bận", "giá cao".
+3. Ghi chú ngắn 3 điểm: mục tiêu cuộc gọi, giờ gọi nên tránh, điều cần hỏi thêm.
+Dùng tiếng Việt tự nhiên, xưng "em" gọi "anh/chị".`;
+}
+
+// capture text for copy
+function captureCopyTexts(){
+  // simple: rebuild plain text on generate
+}
+</script>
+</body>
+</html>
